@@ -45,5 +45,23 @@
       "loser": "TESLİM",
       "pct": 88
     }
+  ],
+  "episodes": [
+    {
+      "episode": 1,
+      "videoId": "EPo5yip_liY"
+    },
+    {
+      "episode": 2,
+      "videoId": "B4SULuB6nz8"
+    },
+    {
+      "episode": 3,
+      "videoId": "Vmh9s0OpSjs"
+    },
+    {
+      "episode": 4,
+      "videoId": "4SdxIbXxuPo"
+    }
   ]
 }
