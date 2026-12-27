@@ -136,6 +136,21 @@
   .btn svg { width: 18px; height: 18px; }
   .share { width: 100%; margin-top: 10px; background: transparent; border-style: dashed; }
 
+  /* episodes */
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 14px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; cursor: pointer; font: 800 13.5px/1 var(--display); color: var(--text); padding: 12px 15px; border-radius: 12px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+  .tab[aria-pressed="true"] { background: var(--mustard); color: #17140b; border-color: var(--mustard); }
+  .tab:disabled { opacity: .45; cursor: default; border-style: dashed; }
+  .tab:focus-visible, .play:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .player { position: relative; width: min(100%, 340px); aspect-ratio: 9/16; margin: 0 auto 14px; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--line); }
+  .player iframe, .player img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  .play { position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.75)); color: #fff;
+    font: 900 22px/1.2 var(--display); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 26px; }
+  .play::before { content: ''; position: absolute; left: 50%; top: 50%; width: 74px; height: 74px; margin: -37px; border-radius: 50%;
+    background: var(--mustard) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2317140b' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/38px no-repeat; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+
   /* history */
   .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .h { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; }
@@ -216,13 +231,14 @@
       </div>
       <div class="bar" role="img" id="bar" aria-label="Oy dağılımı"><div class="fa" id="fillA"></div></div>
       <ul class="sources" id="sources"></ul>
-      <p class="note">Sayılan: bu sitedeki oylar ile YouTube ve Instagram yorumları. Yorumlarda herkesin son oyu geçerlidir.</p>
+      <p class="note">Sayılan: bu sitedeki oylar ile YouTube ve Instagram yorumları. Yorumlarda herkesin son oyu geçerlidir. Her cihaz bir oy verir; tekrar oyu engellemek için cihaz ve bağlantı bilgisinin yalnızca şifreli özeti saklanır.</p>
     </div>
   </section>
 
   <section class="card">
     <div class="section" style="border-top:0">
-      <div class="label"><span>Bölümü izle</span><span id="epText"></span></div>
+      <div class="label"><span>Bölümler</span><span id="epText"></span></div>
+      <div id="episodes" hidden><div class="tabs" id="tabs"></div><div class="player" id="player"></div></div>
       <div class="row" id="watch"></div>
       <button class="btn share" id="share" type="button">Bağlantıyı paylaş, çoğunluğu sen büyüt</button>
     </div>
@@ -275,6 +291,13 @@
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (crypto.getRandomValues(new Uint8Array(1))[0] & 15); return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
   function voter() { let v = store.get('cy_voter'); if (!v) { v = uuid(); store.set('cy_voter', v); } return v; }
+  // Aynı cihazı gizli sekmede de tanımak için kaba bir cihaz özeti (sunucuda karma olarak saklanır)
+  function device() {
+    let gpu = '';
+    try { const g = document.createElement('canvas').getContext('webgl'); const x = g.getExtension('WEBGL_debug_renderer_info'); gpu = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch (e) {}
+    const s = [Math.min(screen.width, screen.height), Math.max(screen.width, screen.height), screen.colorDepth].join('x');
+    return [s, navigator.hardwareConcurrency || 0, navigator.maxTouchPoints || 0, (navigator.language || '').slice(0, 2), Intl.DateTimeFormat().resolvedOptions().timeZone, gpu].join('|').slice(0, 300);
+  }
   const votedKey = `cy_vote_${slug}_${cur.episode}`;
 
   let site = { [A.id]: 0, [B.id]: 0 };
@@ -288,7 +311,7 @@
   $('recap').textContent = cur.recap || '';
   if (cur.image) $('hero').style.setProperty('--img', `url("${cur.image}")`);
   $('nameA').textContent = A.label; $('nameB').textContent = B.label;
-  $('epText').textContent = `${cur.series} · ${cur.episode}. bölüm`;
+  $('epText').textContent = cur.series;
   if (closesAt) {
     $('closesText').textContent = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(closesAt);
   }
@@ -308,6 +331,29 @@
         <div class="w">${esc(h.winner)} <span class="mini"><span style="width:${Math.max(4, Math.min(100, h.pct))}%"></span></span><em>%${h.pct}</em></div>
       </div>
     </li>`).join('');
+
+  /* ---------- episodes ---------- */
+  const eps = ((auto && auto.episodes) || []).slice().sort((x, y) => x.episode - y.episode);
+  function show(n) {
+    const e = eps.find((x) => x.episode === n); if (!e) return;
+    document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', String(+t.dataset.n === n)));
+    const img = document.createElement('img'); img.alt = ''; img.src = `https://i.ytimg.com/vi/${e.videoId}/oardefault.jpg`;
+    img.onerror = () => { img.onerror = null; img.src = `https://i.ytimg.com/vi/${e.videoId}/hqdefault.jpg`; };
+    const b = document.createElement('button'); b.className = 'play'; b.type = 'button'; b.textContent = `Bölüm ${n}`; b.setAttribute('aria-label', `Bölüm ${n} videosunu oynat`);
+    b.onclick = () => {
+      const f = document.createElement('iframe'); f.title = `${cur.series} Bölüm ${n}`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.videoId)}?autoplay=1&playsinline=1&rel=0`; $('player').replaceChildren(f);
+    };
+    $('player').replaceChildren(img, b);
+  }
+  if (eps.length) {
+    const last = eps[eps.length - 1].episode;
+    $('tabs').innerHTML = eps.map((e) => `<button class="tab" type="button" data-n="${+e.episode}">Bölüm ${+e.episode}</button>`).join('')
+      + `<button class="tab" type="button" disabled>Bölüm ${last + 1} · yakında</button>`;
+    $('tabs').addEventListener('click', (ev) => { const t = ev.target.closest('.tab'); if (t && !t.disabled) show(+t.dataset.n); });
+    $('episodes').hidden = false; show(last);
+  }
 
   /* ---------- countdown ---------- */
   const pad = (n) => String(n).padStart(2, '0');
@@ -394,11 +440,13 @@
     }
     mine = id; site[id] = (site[id] || 0) + 1; pendingUntil = Date.now() + 15000; render(); burst();
     try {
-      const r = await fetch(`${SB.url}/rest/v1/votes`, { method: 'POST', headers: { ...H, Prefer: 'return=minimal' },
-        body: JSON.stringify({ series: slug, episode: cur.episode, choice: id, voter: voter() }) });
-      if (r.status === 409) { store.set(votedKey, id); toast('Bu cihazdan zaten oy verilmiş.'); load(); return; }
+      const r = await fetch(`${SB.url}/rest/v1/rpc/cast_vote`, { method: 'POST', headers: H,
+        body: JSON.stringify({ s: slug, ep: cur.episode, c: id, v: voter(), d: device() }) });
       if (!r.ok) throw new Error(r.status);
-      store.set(votedKey, id); toast(`Oyun alındı: ${o.label} ✓`);
+      const saved = await r.json();               // sunucuda kayıtlı olan oy (daha önce verildiyse eskisi)
+      mine = saved; store.set(votedKey, saved); pendingUntil = 0;
+      const so = [A, B].find((x) => x.id === saved);
+      toast(saved === id ? `Oyun alındı: ${o.label} ✓` : `Bu cihazdan zaten oy verilmiş: ${so ? so.label : saved}`);
       setTimeout(load, 1200);
     } catch (e) {
       mine = null; site[id] = Math.max(0, site[id] - 1); render(); toast('Oy gönderilemedi, birazdan tekrar dene.');
@@ -426,7 +474,16 @@
     try { await navigator.clipboard.writeText(location.href); toast('Bağlantı kopyalandı.'); } catch (e) { toast(location.href); }
   });
 
-  render(); tick();
+  // Depolama silinse ya da gizli sekme açılsa bile verilmiş oyu sunucudan öğren
+  async function checkMine() {
+    if (!SB || mine) return;
+    try {
+      const r = await fetch(`${SB.url}/rest/v1/rpc/my_vote`, { method: 'POST', headers: H, body: JSON.stringify({ s: slug, ep: cur.episode, v: voter(), d: device() }) });
+      const saved = r.ok ? await r.json() : null;
+      if (saved && !mine) { mine = saved; store.set(votedKey, saved); render(); }
+    } catch (e) {}
+  }
+  render(); tick(); checkMine();
   if (isClosed()) closeUp();
   setInterval(tick, 1000);
   load();
