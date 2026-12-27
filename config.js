@@ -6,8 +6,8 @@ window.CONFIG = {
   // Supabase bağlantısı (README.md'deki adımlarla doldur). Boş kalırsa site oylaması kapalı olur,
   // sayfa sadece yorum sayılarını gösterir ve butonlar seni bölüme yönlendirir.
   supabase: {
-    url: '',      // örn: 'https://abcdxyz.supabase.co'
-    anonKey: ''   // Project Settings → API Keys → "publishable" (sb_publishable_…) ya da eski "anon public" anahtarı
+    url: 'https://felysvszmeoqoorrcwhb.supabase.co',
+    anonKey: ''  // <-- publishable anahtar bu iki tirnagin arasina
   },
 
   // Otomatik güncelleme

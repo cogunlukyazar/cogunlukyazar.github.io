@@ -7,11 +7,11 @@ Kurulum bir kez yapılır. Sonra YouTube'a bölüm attığında site kendini gü
 ## Kurulum
 
 ### 1) GitHub
-1. **New repository** → ad: `oyla`, **Public** → Create. Ana dalın adı `main` olsun.
+1. **New repository** → ad: `KULLANICI_ADIN.github.io`, **Public** → Create. Ana dalın adı `main` olsun.
 2. **Settings → Pages → Source: GitHub Actions** seç. ("Deploy from a branch" değil.)
 3. **Add file → Upload files** → klasördeki her şeyi yükle → Commit. `.github` ve `scripts` klasörleri de gitmeli.
    `.github` gitmediyse: **Add file → Create new file** → ad: `.github/workflows/guncelle.yml` → dosyanın içeriğini yapıştır.
-4. **Actions** sekmesinde "Siteyi guncelle" yeşil olunca site açılır: `https://KULLANICI_ADIN.github.io/oyla/`
+4. **Actions** sekmesinde "Siteyi guncelle" yeşil olunca site açılır: `https://KULLANICI_ADIN.github.io/`
 
 ### 2) YouTube yorumları (ücretsiz)
 1. console.cloud.google.com → yeni proje → **YouTube Data API v3** → Enable.
