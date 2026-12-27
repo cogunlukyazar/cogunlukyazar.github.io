@@ -1,0 +1,56 @@
+name: Siteyi guncelle
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: YouTube ve Instagram'a bak
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: node scripts/guncelle.mjs
+      - name: Degisikligi kaydet
+        id: kayit
+        run: |
+          git add data.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "degisti=hayir" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "site-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Oylar guncellendi"
+          git push
+          echo "degisti=evet" >> "$GITHUB_OUTPUT"
+      - name: Yayin dosyalarini hazirla
+        if: github.event_name != 'schedule' || steps.kayit.outputs.degisti == 'evet'
+        run: |
+          mkdir _site
+          cp -r index.html config.js assets _site/
+          if [ -f data.json ]; then cp data.json _site/; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'schedule' || steps.kayit.outputs.degisti == 'evet'
+        with:
+          path: _site
+      - id: yayin
+        uses: actions/deploy-pages@v4
+        if: github.event_name != 'schedule' || steps.kayit.outputs.degisti == 'evet'
