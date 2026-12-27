@@ -7,7 +7,7 @@ window.CONFIG = {
   // sayfa sadece yorum sayılarını gösterir ve butonlar seni bölüme yönlendirir.
   supabase: {
     url: 'https://felysvszmeoqoorrcwhb.supabase.co',
-    anonKey: ''  // <-- publishable anahtar bu iki tirnagin arasina
+    anonKey: 'sb_publishable_9oFu8G1MpRkQzaCRCAsVAA__9XbiPlr'  // <-- publishable anahtar bu iki tirnagin arasina
   },
 
   // Otomatik güncelleme
