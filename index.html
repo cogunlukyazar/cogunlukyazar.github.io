@@ -145,7 +145,7 @@
   .tab:disabled { opacity: .45; cursor: default; border-style: dashed; }
   .tab:focus-visible, .play:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .player { position: relative; width: min(100%, 340px); aspect-ratio: 9/16; margin: 0 auto 14px; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--line); }
-  .player iframe, .player img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  .player iframe, .player img, .player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
   .play { position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.75)); color: #fff;
     font: 900 22px/1.2 var(--display); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 26px; }
   .play::before { content: ''; position: absolute; left: 50%; top: 50%; width: 74px; height: 74px; margin: -37px; border-radius: 50%;
@@ -337,6 +337,14 @@
   function show(n) {
     const e = eps.find((x) => x.episode === n); if (!e) return;
     document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', String(+t.dataset.n === n)));
+    // önce sitedeki MP4 (assets/bolum-N.mp4); dosya yoksa YouTube oynatıcısı
+    const v = document.createElement('video');
+    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.poster = `assets/kapak-${n}.jpg`; v.setAttribute('aria-label', `${cur.series} Bölüm ${n}`);
+    v.onerror = () => { if (v.isConnected) showYoutube(e, n); };
+    v.src = `assets/bolum-${n}.mp4`;
+    $('player').replaceChildren(v);
+  }
+  function showYoutube(e, n) {
     const img = document.createElement('img'); img.alt = ''; img.src = `https://i.ytimg.com/vi/${e.videoId}/oardefault.jpg`;
     img.onerror = () => { img.onerror = null; img.src = `https://i.ytimg.com/vi/${e.videoId}/hqdefault.jpg`; };
     const b = document.createElement('button'); b.className = 'play'; b.type = 'button'; b.textContent = `Bölüm ${n}`; b.setAttribute('aria-label', `Bölüm ${n} videosunu oynat`);
