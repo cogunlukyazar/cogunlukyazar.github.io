@@ -136,7 +136,15 @@ async function finish(cur) {
 
 let current = old?.current || C.current;
 let history = old?.history || C.history;
-const found = (await Promise.all((await videos()).map(parse))).filter(Boolean).sort((p, q) => q.episode - p.episode);
+const vids = await videos();
+const eps = new Map((old?.episodes || []).map((e) => [e.episode, e]));
+const seen = new Set();
+for (const v of vids) {                       // en yeni yükleme önce gelir
+  const m = low(v.title + ' ' + v.desc).includes(low(SERIES)) && v.title.match(/b[öo]l[üu]m\s*(\d+)/i);
+  if (m && !seen.has(+m[1])) { seen.add(+m[1]); eps.set(+m[1], { episode: +m[1], videoId: v.id }); }
+}
+const episodes = [...eps.values()].sort((p, q) => p.episode - q.episode);
+const found = (await Promise.all(vids.map(parse))).filter(Boolean).sort((p, q) => q.episode - p.episode);
 await refresh(current);
 if (found[0] && found[0].episode > current.episode) {
   const done = await finish(current);
@@ -145,4 +153,4 @@ if (found[0] && found[0].episode > current.episode) {
   await refresh(current);
   console.log('Yeni bölüm:', current.episode, current.options.map((o) => o.label).join(' / '));
 } else console.log('Yeni bölüm yok, sayılar yenilendi.');
-fs.writeFileSync('data.json', JSON.stringify({ current, history }, null, 2) + '\n');
+fs.writeFileSync('data.json', JSON.stringify({ current, history, episodes }, null, 2) + '\n');
