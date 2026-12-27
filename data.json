@@ -1,0 +1,49 @@
+{
+  "current": {
+    "series": "Çalan Koli",
+    "episode": 4,
+    "question": "Barış *imzayı* alacak mı, yoksa *teyzeyi* mi koruyacak?",
+    "recap": "Kırmızı kapının ardında yaşlı bir teyze onu üç gündür bekliyormuş. Kapı dışarıdan kilitlendi, ev sahibi tapuyu istiyor.",
+    "image": "assets/bolum4.jpg",
+    "closesAt": "2026-12-28T09:00:00+03:00",
+    "options": [
+      {
+        "id": "imza",
+        "label": "İMZA"
+      },
+      {
+        "id": "koru",
+        "label": "KORU"
+      }
+    ],
+    "videoId": "4SdxIbXxuPo",
+    "comments": {},
+    "watch": {
+      "youtube": "https://youtube.com/shorts/4SdxIbXxuPo",
+      "instagram": "https://www.instagram.com/cogunlukyazarr/reel/DhdQ93YCqWm/"
+    }
+  },
+  "history": [
+    {
+      "episode": 3,
+      "question": "Barış içeri girecek mi, yoksa polisi mi arayacak?",
+      "winner": "GİR",
+      "loser": "POLİS",
+      "pct": 100
+    },
+    {
+      "episode": 2,
+      "question": "Barış cevap verecek mi, yoksa kaçacak mı?",
+      "winner": "CEVAPLA",
+      "loser": "KAÇ",
+      "pct": 75
+    },
+    {
+      "episode": 1,
+      "question": "Barış koliyi açacak mı, yoksa teslim mi edecek?",
+      "winner": "AÇ",
+      "loser": "TESLİM",
+      "pct": 88
+    }
+  ]
+}
